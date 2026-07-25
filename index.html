@@ -27,13 +27,8 @@
             color: #00ff88;
         }
 
-        p {
-            color: #ddd;
-        }
-
         button {
             background: #00ff88;
-            color: black;
             border: none;
             padding: 15px 25px;
             border-radius: 8px;
@@ -41,14 +36,17 @@
             cursor: pointer;
         }
 
-        button:hover {
-            opacity: 0.8;
+        input {
+            padding: 12px;
+            width: 80%;
+            margin: 10px;
+            border-radius: 8px;
+            border: none;
         }
 
         #result {
             margin-top: 20px;
             font-size: 18px;
-            color: #00ff88;
         }
     </style>
 </head>
@@ -61,6 +59,10 @@
 
 <p>Receive SMS verification numbers worldwide</p>
 
+<input id="service" placeholder="Enter service name">
+
+<br>
+
 <button onclick="getNumber()">Get Number</button>
 
 <div id="result"></div>
@@ -72,8 +74,7 @@
 
 const supabaseUrl = "https://ynurxximzkfgrwpqisnt.supabase.co";
 
-const supabaseKey = "PASTE_YOUR_PUBLIC_KEY_HERE";
-
+const supabaseKey = "sb_publishable_Zulk-m9Pd-Pju6UYddsJ-w_cnI11cP5";
 
 const supabase = window.supabase.createClient(
     supabaseUrl,
@@ -83,39 +84,31 @@ const supabase = window.supabase.createClient(
 
 async function getNumber(){
 
-    document.getElementById("result").innerHTML =
-    "Searching...";
-
-
     const { data, error } = await supabase
-        .from("numbers")
-        .select("*")
-        .eq("status", "available")
-        .limit(1);
+    .from("numbers")
+    .select("*")
+    .eq("status","available")
+    .limit(1);
 
 
     if(error){
-
         document.getElementById("result").innerHTML =
-        "Connection error";
-
-        console.log(error);
-
+        "Error loading number";
         return;
     }
 
 
-    if(!data || data.length === 0){
+    if(data.length > 0){
+
+        document.getElementById("result").innerHTML =
+        "Your number: " + data[0].phone_number;
+
+    } else {
 
         document.getElementById("result").innerHTML =
         "No numbers available";
 
-        return;
     }
-
-
-    document.getElementById("result").innerHTML =
-    "Your number: " + data[0].phone_number;
 
 }
 
