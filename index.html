@@ -3,6 +3,9 @@
 <head>
     <title>PaNiC SMS</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -24,8 +27,13 @@
             color: #00ff88;
         }
 
+        p {
+            color: #ddd;
+        }
+
         button {
             background: #00ff88;
+            color: black;
             border: none;
             padding: 15px 25px;
             border-radius: 8px;
@@ -33,12 +41,14 @@
             cursor: pointer;
         }
 
-        input {
-            padding: 12px;
-            width: 80%;
-            margin: 10px;
-            border-radius: 8px;
-            border: none;
+        button:hover {
+            opacity: 0.8;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #00ff88;
         }
     </style>
 </head>
@@ -46,15 +56,70 @@
 <body>
 
 <div class="box">
-    <h1>PaNiC SMS</h1>
-    <p>Receive SMS verification numbers worldwide</p>
 
-    <input type="text" placeholder="Enter service name">
-    <br>
+<h1>PaNiC SMS</h1>
 
-    <button>Get Number</button>
+<p>Receive SMS verification numbers worldwide</p>
+
+<button onclick="getNumber()">Get Number</button>
+
+<div id="result"></div>
 
 </div>
+
+
+<script>
+
+const supabaseUrl = "https://ynurxximzkfgrwpqisnt.supabase.co";
+
+const supabaseKey = "PASTE_YOUR_PUBLIC_KEY_HERE";
+
+
+const supabase = window.supabase.createClient(
+    supabaseUrl,
+    supabaseKey
+);
+
+
+async function getNumber(){
+
+    document.getElementById("result").innerHTML =
+    "Searching...";
+
+
+    const { data, error } = await supabase
+        .from("numbers")
+        .select("*")
+        .eq("status", "available")
+        .limit(1);
+
+
+    if(error){
+
+        document.getElementById("result").innerHTML =
+        "Connection error";
+
+        console.log(error);
+
+        return;
+    }
+
+
+    if(!data || data.length === 0){
+
+        document.getElementById("result").innerHTML =
+        "No numbers available";
+
+        return;
+    }
+
+
+    document.getElementById("result").innerHTML =
+    "Your number: " + data[0].phone_number;
+
+}
+
+</script>
 
 </body>
 </html>
